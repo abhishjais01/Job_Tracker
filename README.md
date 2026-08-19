@@ -296,9 +296,32 @@ moved to H2 for portability.
 
 ---
 
+## Tests
+
+```bash
+cd backend
+mvn test
+```
+
+56 unit tests, no Spring context and no database — they run in about two
+seconds. Repositories are mocked, so every assertion is about a decision the
+code makes rather than about the framework.
+
+| Suite | Covers |
+| --- | --- |
+| `ApplicationStatusTest` | The pipeline, exhaustively: all 16 ordered stage pairs, plus `nextStates` and `isTerminal` |
+| `ApplicationTest` | The entity invariant — that an illegal move throws and leaves the stage unchanged |
+| `ApplicationServiceTest` | Create opens at `APPLIED`, unknown parent is a not-found, filtered vs. unfiltered listing, and that a refused stage change persists nothing |
+| `CompanyServiceTest` | Duplicate detection, the delete guard, and cascade ordering |
+
+The expected transitions are written out in `ApplicationStatusTest` rather than
+read from `ApplicationStatus`, so the test constrains the production map instead
+of restating it. Widening `APPLIED` to reach `OFFER` fails five tests across
+three classes.
+
+---
+
 ## Not yet implemented
 
-- **Unit tests** for the core business logic — the transition matrix and the
-  service rules. Next up.
 - Authentication on write operations.
 - A web frontend.
