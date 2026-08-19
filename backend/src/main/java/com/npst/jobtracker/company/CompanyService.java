@@ -1,5 +1,6 @@
 package com.npst.jobtracker.company;
 
+import com.npst.jobtracker.application.ApplicationRepository;
 import com.npst.jobtracker.common.ConflictException;
 import com.npst.jobtracker.common.ResourceNotFoundException;
 import com.npst.jobtracker.company.dto.CompanyRequest;
@@ -21,9 +22,12 @@ public class CompanyService {
     private static final String RESOURCE = "Company";
 
     private final CompanyRepository companyRepository;
+    private final ApplicationRepository applicationRepository;
 
-    public CompanyService(CompanyRepository companyRepository) {
+    public CompanyService(CompanyRepository companyRepository,
+                          ApplicationRepository applicationRepository) {
         this.companyRepository = companyRepository;
+        this.applicationRepository = applicationRepository;
     }
 
     @Transactional
@@ -62,16 +66,32 @@ public class CompanyService {
         return CompanyResponse.from(companyRepository.saveAndFlush(company));
     }
 
+    /**
+     * Deletes a company. A company that still has applications is refused, so a
+     * stray delete cannot silently discard history; passing {@code cascade}
+     * removes the applications along with it.
+     *
+     * @param cascade delete the company's applications instead of refusing
+     */
     @Transactional
-    public void delete(Long id) {
-        companyRepository.delete(getOrThrow(id));
+    public void delete(Long id, boolean cascade) {
+        Company company = getOrThrow(id);
+        if (applicationRepository.existsByCompanyId(id)) {
+            if (!cascade) {
+                throw new ConflictException(
+                        "Company %d still has applications; delete them first or retry with cascade=true"
+                                .formatted(id));
+            }
+            applicationRepository.deleteByCompanyId(id);
+        }
+        companyRepository.delete(company);
     }
 
     /**
-     * Loads a company or fails loudly. Shared by the service and, once
-     * applications exist, by anything that needs to resolve a parent reference.
+     * Loads a company or throws. Exposed so other services can resolve a parent
+     * reference without duplicating the not-found handling.
      */
-    Company getOrThrow(Long id) {
+    public Company getOrThrow(Long id) {
         return companyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(RESOURCE, id));
     }
