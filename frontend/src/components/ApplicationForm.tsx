@@ -4,6 +4,20 @@ import { ApiError } from '../api/client'
 import { Button, ErrorBanner, Field, inputClass } from './ui'
 
 /**
+ * Today in the user's own timezone, as yyyy-MM-dd.
+ *
+ * `toISOString()` alone would give the date in UTC, which is a day behind for
+ * anyone east of Greenwich during their early morning — the form would then
+ * default to yesterday and refuse today, while the server, which compares
+ * against its own local date, would have accepted it.
+ */
+function todayLocal(): string {
+  const now = new Date()
+  const localMidnight = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+  return localMidnight.toISOString().slice(0, 10)
+}
+
+/**
  * Create or edit an application.
  *
  * There is no status control here by design: a new application always opens at
@@ -20,7 +34,7 @@ export function ApplicationForm({
   onCancel: () => void
 }) {
   const [input, setInput] = useState<ApplicationInput>({
-    appliedDate: application?.appliedDate ?? new Date().toISOString().slice(0, 10),
+    appliedDate: application?.appliedDate ?? todayLocal(),
     notes: application?.notes ?? '',
   })
   const [error, setError] = useState<ApiError>()
@@ -50,7 +64,7 @@ export function ApplicationForm({
           className={inputClass}
           value={input.appliedDate}
           // The server rejects a future date; stopping it here saves a round trip.
-          max={new Date().toISOString().slice(0, 10)}
+          max={todayLocal()}
           onChange={(event) => setInput({ ...input, appliedDate: event.target.value })}
         />
       </Field>

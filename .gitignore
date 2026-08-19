@@ -34,6 +34,9 @@ Thumbs.db
 # Local planning notes
 plan.md
 walkthrough.md
+run.md
+ARCHITECTURE.md
+
 
 # H2 database files
 data/
