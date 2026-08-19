@@ -30,3 +30,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local planning notes
+plan.md
+README.md
+
+# H2 database files
+data/
