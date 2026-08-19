@@ -2,10 +2,12 @@ package com.npst.jobtracker.application;
 
 import com.npst.jobtracker.application.dto.ApplicationRequest;
 import com.npst.jobtracker.application.dto.ApplicationResponse;
+import com.npst.jobtracker.application.dto.StatusChangeRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,6 +37,16 @@ public class ApplicationController {
     public ApplicationResponse update(@PathVariable Long id,
                                       @Valid @RequestBody ApplicationRequest request) {
         return applicationService.update(id, request);
+    }
+
+    /**
+     * The only way to change an application's stage. Kept separate from PUT so
+     * the pipeline has a single entry point.
+     */
+    @PatchMapping("/{id}/status")
+    public ApplicationResponse changeStatus(@PathVariable Long id,
+                                            @Valid @RequestBody StatusChangeRequest request) {
+        return applicationService.changeStatus(id, request.status());
     }
 
     @DeleteMapping("/{id}")

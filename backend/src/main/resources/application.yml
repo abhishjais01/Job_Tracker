@@ -3,24 +3,34 @@ spring:
     name: job-application-tracker
 
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:jobtracker}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: ${DB_USER:root}
-    password: ${DB_PASSWORD:root}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    # File-based H2 so the data survives a restart. The files live in
+    # backend/data/ and are git-ignored.
+    url: jdbc:h2:file:./data/jobtracker
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
 
   jpa:
-    # Flyway owns the schema; Hibernate only verifies that the entities match it.
     hibernate:
-      ddl-auto: validate
+      # Hibernate derives the schema from the entities.
+      ddl-auto: update
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
 
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
-    baseline-on-migrate: true
+  h2:
+    console:
+      # Browse the data at http://localhost:8080/h2-console
+      # (JDBC URL: jdbc:h2:file:./data/jobtracker, user: sa, no password)
+      enabled: true
+
+  data:
+    web:
+      pageable:
+        default-page-size: 10
+        # Cap the page size so a single request cannot ask for the whole table.
+        max-page-size: 100
 
   jackson:
     default-property-inclusion: non_null

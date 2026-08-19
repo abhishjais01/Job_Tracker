@@ -5,6 +5,7 @@ import com.npst.jobtracker.application.ApplicationStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 /**
  * What the API returns for an application. The parent is flattened to an id and a
@@ -15,6 +16,8 @@ public record ApplicationResponse(
         Long companyId,
         String companyName,
         ApplicationStatus status,
+        /** Stages this application may move to next; empty once it is final. */
+        Set<ApplicationStatus> nextStates,
         LocalDate appliedDate,
         String notes,
         LocalDateTime createdAt,
@@ -30,6 +33,7 @@ public record ApplicationResponse(
                 application.getCompany().getId(),
                 application.getCompany().getName(),
                 application.getStatus(),
+                application.getStatus().nextStates(),
                 application.getAppliedDate(),
                 application.getNotes(),
                 application.getCreatedAt(),

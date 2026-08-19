@@ -70,6 +70,22 @@ public class Application extends Auditable {
         this.notes = notes;
     }
 
+    /**
+     * Moves the application to the next stage.
+     *
+     * <p>The rule is enforced here rather than in the service so that no code
+     * path can reach an illegal stage: the field is private and this is the only
+     * method that writes it.
+     *
+     * @throws InvalidStatusTransitionException if the pipeline does not allow the move
+     */
+    public void changeStatus(ApplicationStatus target) {
+        if (!status.canTransitionTo(target)) {
+            throw new InvalidStatusTransitionException(status, target);
+        }
+        this.status = target;
+    }
+
     public Long getId() {
         return id;
     }

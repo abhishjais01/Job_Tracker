@@ -1,8 +1,12 @@
 package com.npst.jobtracker.company;
 
+import com.npst.jobtracker.common.PageResponse;
 import com.npst.jobtracker.company.dto.CompanyRequest;
 import com.npst.jobtracker.company.dto.CompanyResponse;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,8 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/companies")
@@ -36,9 +38,14 @@ public class CompanyController {
                 .body(created);
     }
 
+    /**
+     * Newest first by default. Page size and sort order are overridable with the
+     * standard {@code ?page=}, {@code ?size=} and {@code ?sort=} parameters.
+     */
     @GetMapping
-    public List<CompanyResponse> list() {
-        return companyService.findAll();
+    public PageResponse<CompanyResponse> list(
+            @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return companyService.findAll(pageable);
     }
 
     @GetMapping("/{id}")

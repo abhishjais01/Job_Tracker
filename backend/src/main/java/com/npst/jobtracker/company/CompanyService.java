@@ -2,14 +2,13 @@ package com.npst.jobtracker.company;
 
 import com.npst.jobtracker.application.ApplicationRepository;
 import com.npst.jobtracker.common.ConflictException;
+import com.npst.jobtracker.common.PageResponse;
 import com.npst.jobtracker.common.ResourceNotFoundException;
 import com.npst.jobtracker.company.dto.CompanyRequest;
 import com.npst.jobtracker.company.dto.CompanyResponse;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * Business rules for companies. The controller does no logic of its own; every
@@ -41,11 +40,8 @@ public class CompanyService {
         return CompanyResponse.from(saved);
     }
 
-    public List<CompanyResponse> findAll() {
-        return companyRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
-                .stream()
-                .map(CompanyResponse::from)
-                .toList();
+    public PageResponse<CompanyResponse> findAll(Pageable pageable) {
+        return PageResponse.from(companyRepository.findAll(pageable).map(CompanyResponse::from));
     }
 
     public CompanyResponse findById(Long id) {

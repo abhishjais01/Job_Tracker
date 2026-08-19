@@ -1,13 +1,16 @@
 package com.npst.jobtracker.application;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.List;
 
 public interface ApplicationRepository extends JpaRepository<Application, Long> {
 
-    /** Newest application first, which is the order the listing view expects. */
-    List<Application> findByCompanyIdOrderByAppliedDateDescIdDesc(Long companyId);
+    Page<Application> findByCompanyId(Long companyId, Pageable pageable);
+
+    /** Same listing, narrowed to a single stage. */
+    Page<Application> findByCompanyIdAndStatus(Long companyId, ApplicationStatus status,
+                                               Pageable pageable);
 
     /** Guards deletion of a company that still has applications attached. */
     boolean existsByCompanyId(Long companyId);
