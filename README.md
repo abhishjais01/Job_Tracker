@@ -1,8 +1,9 @@
 # Job Application Tracker
 
-A REST API for tracking job applications against companies, built with Spring Boot and H2.
+Track job applications against companies, through a pipeline the server enforces.
 
-- **Java** 17 · **Spring Boot** 3.4 · **Spring Data JPA** · **Bean Validation** · **H2**
+- **Backend** — Java 17 · Spring Boot 3.4 · Spring Data JPA · Bean Validation · H2
+- **Frontend** — React 19 · TypeScript · Vite · Tailwind CSS
 - No external database server, no configuration, no environment variables — clone and run.
 
 ---
@@ -57,6 +58,18 @@ mvn spring-boot:run
 The API starts on **http://localhost:8080**. No database server is needed — H2
 writes to `backend/data/jobtracker.mv.db`, which is git-ignored. Stop and restart
 and your data is still there; delete the `data/` folder to start clean.
+
+**The web UI** — in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open **http://localhost:5173**. The dev server proxies `/api` to port 8080, so
+the browser sees a single origin and CORS never comes into play. The backend
+must be running.
 
 **Browse the data** at http://localhost:8080/h2-console
 
@@ -242,6 +255,27 @@ Packages are organised **by feature** rather than by layer, so everything about
 companies sits together and the boundary between the two entities is visible in
 the directory listing.
 
+```
+frontend/src/
+├── types.ts               # mirrors the backend DTOs
+├── api/
+│   ├── client.ts          # fetch wrapper; turns the error envelope into ApiError
+│   └── resources.ts       # one function per endpoint
+├── hooks/useAsync.ts      # loading / data / error for one request
+├── components/
+│   ├── ui.tsx             # badge, button, modal, pagination, empty and error states
+│   ├── StatusPipeline.tsx # progress track and the transition buttons
+│   ├── CompanyForm.tsx
+│   └── ApplicationForm.tsx
+└── pages/
+    ├── CompaniesPage.tsx
+    └── CompanyDetailPage.tsx
+```
+
+No state-management or data-fetching library: the app has two screens, and
+`useAsync` is a few lines that do what they need. Every component reads from the
+API through `resources.ts`, so no component builds a URL itself.
+
 ---
 
 ## Design notes
@@ -286,6 +320,15 @@ a company that simply has no applications yet.
 dirty check would flush *after* the response was built and return a stale
 `updatedAt`.
 
+**The UI never decides what is legal.** The transition buttons are rendered
+straight from `nextStates` on the response, so an application in a final stage
+simply has no buttons. The client is a convenience; the server remains the
+authority, and a refusal is surfaced rather than swallowed.
+
+**Validation messages are placed back on their fields.** The `fieldErrors` array
+is matched to inputs by name, so a rejected form shows the problem next to the
+field that caused it rather than as one lump of text.
+
 ### A trade-off worth naming
 
 Hibernate derives the schema at startup (`ddl-auto: update`). That is the right
@@ -324,4 +367,4 @@ three classes.
 ## Not yet implemented
 
 - Authentication on write operations.
-- A web frontend.
+- Automated tests for the frontend.
